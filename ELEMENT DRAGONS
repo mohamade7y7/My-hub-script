@@ -1,5 +1,5 @@
 --[[
-    MOHAXV v2  |  GUI profesional para Roblox
+    MOHAXV v3  |  GUI profesional para Roblox
     Abrir/cerrar: boton M (movible) o RightShift
     Mover: arrastra la barra de arriba
 ]]
@@ -39,17 +39,14 @@ local conns = {}
 local function track(c) table.insert(conns, c) return c end
 
 local C = {
-    bg = Color3.fromRGB(10, 16, 27),
-    side = Color3.fromRGB(13, 21, 35),
-    row = Color3.fromRGB(20, 31, 48),
-    row2 = Color3.fromRGB(30, 48, 68),
-    sel = Color3.fromRGB(9, 58, 74),
-    btn = Color3.fromRGB(27, 44, 68),
-    line = Color3.fromRGB(70, 110, 160),
-    accent = Color3.fromRGB(0, 229, 255),
-    text = Color3.fromRGB(226, 236, 246),
-    dim = Color3.fromRGB(120, 142, 168),
-    off = Color3.fromRGB(44, 60, 84),
+    bg = Color3.fromRGB(12, 12, 20),
+    side = Color3.fromRGB(18, 18, 30),
+    row = Color3.fromRGB(26, 26, 42),
+    row2 = Color3.fromRGB(38, 38, 60),
+    accent = Color3.fromRGB(0, 200, 255),
+    text = Color3.fromRGB(235, 235, 245),
+    dim = Color3.fromRGB(140, 140, 170),
+    off = Color3.fromRGB(62, 62, 88),
 }
 
 local rainbow = ColorSequence.new({
@@ -63,17 +60,6 @@ local rainbow = ColorSequence.new({
 
 local themeFns = {}
 local function themed(fn) table.insert(themeFns, fn) fn() end
-
--- Estilo: borde fino + franja de color a la izquierda (como el dashboard)
-local function decorate(f, stripe, lineColor, tr)
-    local st = new("UIStroke", {Thickness = 1, Color = lineColor or C.line, Transparency = tr or 0.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, f)
-    if stripe then
-        local s = new("Frame", {Size = UDim2.new(0, 3, 1, -10), Position = UDim2.new(0, 0, 0, 5), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0}, f)
-        new("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(160, 90, 255), Color3.fromRGB(70, 150, 255))}, s)
-        new("UICorner", {CornerRadius = UDim.new(1, 0)}, s)
-    end
-    return st
-end
 
 local function char() return LP.Character end
 local function hrp() local c = char(); return c and c:FindFirstChild("HumanoidRootPart") end
@@ -117,70 +103,62 @@ local window = new("Frame", {
     Name = "Window", Size = UDim2.new(0, W, 0, H), Position = UDim2.new(0.5, -W / 2, 0.5, -H / 2),
     BackgroundColor3 = C.bg, BorderSizePixel = 0,
 }, gui)
-new("UICorner", {CornerRadius = UDim.new(0, 12)}, window)
+new("UICorner", {CornerRadius = UDim.new(0, 14)}, window)
 local winScale = new("UIScale", {Scale = 1}, window)
 do
     local vp = workspace.CurrentCamera.ViewportSize
     if vp.X < 760 then winScale.Scale = math.max(0.55, vp.X / 800) end
 end
-new("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(185, 198, 215))}, window)
-local stroke = new("UIStroke", {Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1)}, window)
+local stroke = new("UIStroke", {Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1)}, window)
 local strokeGrad = new("UIGradient", {Color = rainbow}, stroke)
 
 local glow = new("ImageLabel", {
-    BackgroundTransparency = 1, Image = "rbxassetid://5028857084", ImageColor3 = C.accent, ImageTransparency = 0.82,
+    BackgroundTransparency = 1, Image = "rbxassetid://5028857084", ImageColor3 = C.accent, ImageTransparency = 0.6,
     ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(24, 24, 276, 276),
     Size = UDim2.new(1, 56, 1, 56), Position = UDim2.new(0, -28, 0, -28), ZIndex = 0,
 }, window)
 
 -- Cabecera
 local header = new("Frame", {Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = C.side, BorderSizePixel = 0}, window)
-new("UICorner", {CornerRadius = UDim.new(0, 12)}, header)
-new("Frame", {Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -12), BackgroundColor3 = C.side, BorderSizePixel = 0}, header)
-
-new("Frame", {Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.accent, BackgroundTransparency = 0.75, BorderSizePixel = 0}, header)
+new("UICorner", {CornerRadius = UDim.new(0, 14)}, header)
+new("Frame", {Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -14), BackgroundColor3 = C.side, BorderSizePixel = 0}, header)
 
 local title = new("TextLabel", {
-    Text = "MOHAXV", Font = Enum.Font.GothamBold, TextSize = 22, TextColor3 = Color3.new(1, 1, 1),
+    Text = "MOHAXV", Font = Enum.Font.GothamBlack, TextSize = 24, TextColor3 = Color3.new(1, 1, 1),
     BackgroundTransparency = 1, Size = UDim2.new(0, 120, 1, 0), Position = UDim2.new(0, 18, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
 }, header)
 local titleGrad = new("UIGradient", {Color = rainbow}, title)
 
 local verLbl = new("TextLabel", {
-    Text = "v2.0 PRO  |  Tycoon Dragon", Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = C.dim,
+    Text = "v3.0 PRO  |  Tycoon Dragon", Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = C.dim,
     BackgroundTransparency = 1, Size = UDim2.new(0, 200, 1, 0), Position = UDim2.new(0, 138, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
 }, header)
 
 local closeBtn = new("TextButton", {
-    Text = "X", Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Color3.fromRGB(255, 110, 125),
-    BackgroundColor3 = Color3.fromRGB(62, 20, 32), Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -40, 0, 9), AutoButtonColor = true,
+    Text = "X", Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Color3.new(1, 1, 1),
+    BackgroundColor3 = Color3.fromRGB(235, 60, 80), Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -40, 0, 9), AutoButtonColor = true,
 }, header)
-new("UICorner", {CornerRadius = UDim.new(0, 6)}, closeBtn)
-decorate(closeBtn, false, Color3.fromRGB(255, 80, 100), 0.1)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, closeBtn)
 local minBtn = new("TextButton", {
-    Text = "-", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = Color3.fromRGB(255, 176, 60),
-    BackgroundColor3 = Color3.fromRGB(62, 44, 14), Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -74, 0, 9), AutoButtonColor = true,
+    Text = "-", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = Color3.new(1, 1, 1),
+    BackgroundColor3 = Color3.fromRGB(255, 190, 40), Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, -74, 0, 9), AutoButtonColor = true,
 }, header)
-new("UICorner", {CornerRadius = UDim.new(0, 6)}, minBtn)
-decorate(minBtn, false, Color3.fromRGB(255, 160, 40), 0.1)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, minBtn)
 makeDraggable(header, window)
 
 -- Barra lateral
 local sidebar = new("Frame", {Size = UDim2.new(0, 150, 1, -84), Position = UDim2.new(0, 8, 0, 54), BackgroundColor3 = C.side, BorderSizePixel = 0}, window)
-new("UICorner", {CornerRadius = UDim.new(0, 8)}, sidebar)
-decorate(sidebar, false, C.line, 0.65)
+new("UICorner", {CornerRadius = UDim.new(0, 10)}, sidebar)
 local tabsHolder = new("Frame", {Size = UDim2.new(1, -12, 1, -66), Position = UDim2.new(0, 6, 0, 6), BackgroundTransparency = 1}, sidebar)
-new("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, tabsHolder)
+new("UIListLayout", {Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder}, tabsHolder)
 
 -- Perfil
 local profile = new("Frame", {Size = UDim2.new(1, -12, 0, 50), Position = UDim2.new(0, 6, 1, -56), BackgroundColor3 = C.row}, sidebar)
-new("UICorner", {CornerRadius = UDim.new(0, 8)}, profile)
-decorate(profile, true)
+new("UICorner", {CornerRadius = UDim.new(0, 10)}, profile)
 local avatar = new("ImageLabel", {Size = UDim2.new(0, 36, 0, 36), Position = UDim2.new(0, 7, 0.5, -18), BackgroundColor3 = C.row2, Image = ""}, profile)
 new("UICorner", {CornerRadius = UDim.new(1, 0)}, avatar)
-new("UIStroke", {Thickness = 1.5, Color = C.accent, Transparency = 0.2}, avatar)
 new("TextLabel", {
-    Text = LP.DisplayName, Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = C.text, BackgroundTransparency = 1,
+    Text = LP.DisplayName, Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = C.text, BackgroundTransparency = 1,
     Size = UDim2.new(1, -52, 0, 18), Position = UDim2.new(0, 48, 0, 8), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 }, profile)
 local rankLbl = new("TextLabel", {
@@ -197,8 +175,7 @@ end)
 
 -- Contenido
 local content = new("Frame", {Size = UDim2.new(1, -174, 1, -84), Position = UDim2.new(0, 166, 0, 54), BackgroundColor3 = C.side, BorderSizePixel = 0}, window)
-new("UICorner", {CornerRadius = UDim.new(0, 8)}, content)
-decorate(content, false, C.line, 0.65)
+new("UICorner", {CornerRadius = UDim.new(0, 10)}, content)
 
 -- Barra de estado
 local statusBar = new("TextLabel", {
@@ -208,11 +185,11 @@ local statusBar = new("TextLabel", {
 
 -- Boton flotante
 local openBtn = new("TextButton", {
-    Text = "M", Font = Enum.Font.GothamBold, TextSize = 24, TextColor3 = Color3.new(1, 1, 1),
+    Text = "M", Font = Enum.Font.GothamBlack, TextSize = 24, TextColor3 = Color3.new(1, 1, 1),
     BackgroundColor3 = C.bg, Size = UDim2.new(0, 52, 0, 52), Position = UDim2.new(0, 20, 0.5, -26), AutoButtonColor = false,
 }, gui)
 new("UICorner", {CornerRadius = UDim.new(1, 0)}, openBtn)
-local obStroke = new("UIStroke", {Thickness = 2, Color = Color3.new(1, 1, 1)}, openBtn)
+local obStroke = new("UIStroke", {Thickness = 3, Color = Color3.new(1, 1, 1)}, openBtn)
 local obGrad = new("UIGradient", {Color = rainbow}, obStroke)
 local openMoved = makeDraggable(openBtn, openBtn)
 
@@ -226,7 +203,7 @@ local function notify(text)
     new("UICorner", {CornerRadius = UDim.new(0, 8)}, f)
     local st = new("UIStroke", {Thickness = 1.5, Color = C.accent, Transparency = 1}, f)
     local lb = new("TextLabel", {
-        Text = text, Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = C.text, BackgroundTransparency = 1, TextTransparency = 1,
+        Text = text, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = C.text, BackgroundTransparency = 1, TextTransparency = 1,
         Size = UDim2.new(1, -16, 1, 0), Position = UDim2.new(0, 8, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
     }, f)
     local ti = TweenInfo.new(0.25)
@@ -296,7 +273,7 @@ end
 local function paintTabs()
     for n, b in pairs(tabBtns) do
         local sel = (n == currentTab)
-        TweenService:Create(b, TweenInfo.new(0.2), {BackgroundColor3 = sel and C.sel or C.side, TextColor3 = sel and C.accent or C.dim}):Play()
+        TweenService:Create(b, TweenInfo.new(0.2), {BackgroundColor3 = sel and C.row2 or C.side, TextColor3 = sel and C.accent or C.dim}):Play()
         indicators[n].Visible = sel
         indicators[n].BackgroundColor3 = C.accent
     end
@@ -312,11 +289,12 @@ local tabOrder = 0
 local function addTab(name)
     tabOrder += 1
     local b = new("TextButton", {
-        Text = "   " .. name, Font = Enum.Font.GothamMedium, TextSize = 14, TextColor3 = C.dim, BackgroundColor3 = C.side,
-        Size = UDim2.new(1, 0, 0, 34), LayoutOrder = tabOrder, AutoButtonColor = false, TextXAlignment = Enum.TextXAlignment.Left,
+        Text = "   " .. name, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = C.dim, BackgroundColor3 = C.side,
+        Size = UDim2.new(1, 0, 0, 28), LayoutOrder = tabOrder, AutoButtonColor = false, TextXAlignment = Enum.TextXAlignment.Left,
     }, tabsHolder)
     new("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
-    local ind = new("Frame", {Size = UDim2.new(0, 3, 1, 0), Position = UDim2.new(0, 0, 0, 0), BackgroundColor3 = C.accent, BorderSizePixel = 0, Visible = false}, b)
+    local ind = new("Frame", {Size = UDim2.new(0, 3, 0, 18), Position = UDim2.new(0, 2, 0.5, -9), BackgroundColor3 = C.accent, BorderSizePixel = 0, Visible = false}, b)
+    new("UICorner", {CornerRadius = UDim.new(1, 0)}, ind)
     local page = new("ScrollingFrame", {
         Size = UDim2.new(1, -12, 1, -12), Position = UDim2.new(0, 6, 0, 6), BackgroundTransparency = 1, BorderSizePixel = 0,
         ScrollBarThickness = 3, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false,
@@ -337,7 +315,7 @@ end
 
 local function label(page, text)
     local l = new("TextLabel", {
-        Text = text, Font = Enum.Font.GothamMedium, TextSize = 12, BackgroundTransparency = 1, LayoutOrder = nxt(page),
+        Text = text, Font = Enum.Font.GothamBold, TextSize = 12, BackgroundTransparency = 1, LayoutOrder = nxt(page),
         Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Left,
     }, page)
     themed(function() l.TextColor3 = C.accent end)
@@ -352,9 +330,8 @@ local function infoText(page, text)
 end
 
 local function toggle(page, text, cb, default)
-    local row = new("Frame", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = C.row, LayoutOrder = nxt(page)}, page)
-    new("UICorner", {CornerRadius = UDim.new(0, 6)}, row)
-    decorate(row, true)
+    local row = new("Frame", {Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = C.row, LayoutOrder = nxt(page)}, page)
+    new("UICorner", {CornerRadius = UDim.new(0, 8)}, row)
     new("TextLabel", {
         Text = text, Font = Enum.Font.Gotham, TextSize = 14, TextColor3 = C.text, BackgroundTransparency = 1,
         Size = UDim2.new(1, -70, 1, 0), Position = UDim2.new(0, 12, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
@@ -379,21 +356,19 @@ end
 
 local function button(page, text, cb)
     local b = new("TextButton", {
-        Text = text, Font = Enum.Font.GothamMedium, TextSize = 14, TextColor3 = C.text, BackgroundColor3 = C.btn,
+        Text = text, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = C.text, BackgroundColor3 = C.row,
         Size = UDim2.new(1, 0, 0, 36), AutoButtonColor = false, LayoutOrder = nxt(page),
     }, page)
-    new("UICorner", {CornerRadius = UDim.new(0, 6)}, b)
-    decorate(b, false, C.accent, 0.55)
+    new("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
     track(b.MouseEnter:Connect(function() TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(10, 10, 20)}):Play() end))
-    track(b.MouseLeave:Connect(function() TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.btn, TextColor3 = C.text}):Play() end))
+    track(b.MouseLeave:Connect(function() TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.row, TextColor3 = C.text}):Play() end))
     track(b.MouseButton1Click:Connect(function() task.spawn(cb) end))
     return b
 end
 
 local function slider(page, text, min, max, default, cb)
-    local row = new("Frame", {Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = C.row, LayoutOrder = nxt(page)}, page)
-    new("UICorner", {CornerRadius = UDim.new(0, 6)}, row)
-    decorate(row, true)
+    local row = new("Frame", {Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.row, LayoutOrder = nxt(page)}, page)
+    new("UICorner", {CornerRadius = UDim.new(0, 8)}, row)
     local lbl = new("TextLabel", {
         Text = text .. ": " .. default, Font = Enum.Font.Gotham, TextSize = 14, TextColor3 = C.text, BackgroundTransparency = 1,
         Size = UDim2.new(1, -20, 0, 22), Position = UDim2.new(0, 12, 0, 4), TextXAlignment = Enum.TextXAlignment.Left,
@@ -758,95 +733,6 @@ local crossStroke = new("UIStroke", {Thickness = 2}, cross)
 themed(function() crossStroke.Color = C.accent end)
 toggle(pVis, "Mira (crosshair)", function(v) cross.Visible = v end)
 
--- SHADERS RT (iluminacion Future + reflejos en el suelo + post-proceso)
-label(pVis, "SHADERS")
-local shaderFX, shaderBackup, reflBackup, rtToken = {}, nil, {}, 0
-local reflAmount = 0.3
-
-local function floorsOff()
-    for part, old in pairs(reflBackup) do
-        pcall(function() part.Reflectance = old end)
-    end
-    reflBackup = {}
-end
-local function floorsOn()
-    local root = hrp()
-    if not root then return end
-    local ok, parts = pcall(function() return workspace:GetPartBoundsInRadius(root.Position, 300) end)
-    if not ok then return end
-    for _, p in ipairs(parts) do
-        if p:IsA("BasePart") and not reflBackup[p] and not inChar(p)
-            and p.Size.X >= 8 and p.Size.Z >= 8 and p.Size.Y <= math.min(p.Size.X, p.Size.Z) * 0.5
-            and p.Transparency < 0.9 and p.Material ~= Enum.Material.Water
-            and p.Position.Y <= root.Position.Y + 1 then
-            reflBackup[p] = p.Reflectance
-            pcall(function() p.Reflectance = math.max(p.Reflectance, reflAmount) end)
-        end
-    end
-end
-
-local function shaderOff()
-    rtToken += 1
-    for _, fx in ipairs(shaderFX) do pcall(function() fx:Destroy() end) end
-    shaderFX = {}
-    floorsOff()
-    if shaderBackup then
-        for k, val in pairs(shaderBackup) do
-            if k == "Technology" then
-                pcall(function() sethiddenproperty(Lighting, "Technology", val) end)
-            else
-                pcall(function() Lighting[k] = val end)
-            end
-        end
-        shaderBackup = nil
-    end
-end
-
-toggle(pVis, "Shaders RT (realista + reflejos)", function(v)
-    shaderOff()
-    if not v then return end
-    shaderBackup = {}
-    for _, k in ipairs({"Brightness", "ClockTime", "Ambient", "OutdoorAmbient", "ColorShift_Top", "ExposureCompensation", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "GlobalShadows", "ShadowSoftness"}) do
-        pcall(function() shaderBackup[k] = Lighting[k] end)
-    end
-    pcall(function() shaderBackup.Technology = gethiddenproperty(Lighting, "Technology") end)
-    -- Iluminacion Future (la mas realista de Roblox: sombras y reflejos dinamicos)
-    pcall(function() sethiddenproperty(Lighting, "Technology", Enum.Technology.Future) end)
-    pcall(function()
-        Lighting.Brightness = 3
-        Lighting.ClockTime = 14
-        Lighting.Ambient = Color3.fromRGB(100, 110, 135)
-        Lighting.OutdoorAmbient = Color3.fromRGB(140, 155, 185)
-        Lighting.ColorShift_Top = Color3.fromRGB(255, 235, 215)
-        Lighting.ExposureCompensation = 0.3
-        Lighting.EnvironmentDiffuseScale = 1
-        Lighting.EnvironmentSpecularScale = 1
-        Lighting.GlobalShadows = true
-        Lighting.ShadowSoftness = 0.15
-    end)
-    shaderFX[#shaderFX + 1] = new("ColorCorrectionEffect", {Name = "MOHAXV_CC", Saturation = 0.4, Contrast = 0.2, Brightness = 0.03, TintColor = Color3.fromRGB(255, 247, 245)}, Lighting)
-    shaderFX[#shaderFX + 1] = new("BloomEffect", {Name = "MOHAXV_Bloom", Intensity = 1, Size = 32, Threshold = 0.8}, Lighting)
-    shaderFX[#shaderFX + 1] = new("SunRaysEffect", {Name = "MOHAXV_Rays", Intensity = 0.25, Spread = 0.9}, Lighting)
-    shaderFX[#shaderFX + 1] = new("DepthOfFieldEffect", {Name = "MOHAXV_DoF", FarIntensity = 0.2, NearIntensity = 0, FocusDistance = 50, InFocusRadius = 90}, Lighting)
-    if not Lighting:FindFirstChildOfClass("Atmosphere") then
-        shaderFX[#shaderFX + 1] = new("Atmosphere", {Name = "MOHAXV_Atm", Density = 0.28, Offset = 0.25, Color = Color3.fromRGB(190, 210, 240), Decay = Color3.fromRGB(255, 230, 230), Glare = 0.4, Haze = 1.4}, Lighting)
-    end
-    -- Suelo brillante tipo mojado (refleja cielo y luz); se actualiza mientras te mueves
-    local my = rtToken
-    task.spawn(function()
-        while rtToken == my and gui.Parent do
-            pcall(floorsOn)
-            task.wait(2)
-        end
-    end)
-end)
-slider(pVis, "Reflejo del suelo (%)", 0, 60, 30, function(v)
-    reflAmount = v / 100
-    for part in pairs(reflBackup) do
-        pcall(function() part.Reflectance = reflAmount end)
-    end
-end)
-
 button(pVis, "FPS Boost (menos gráficos)", function()
     pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
     Lighting.GlobalShadows = false
@@ -884,7 +770,7 @@ local function buildESP(p)
     }, p.Character)
     local bb = new("BillboardGui", {Size = UDim2.new(0, 170, 0, 32), StudsOffset = Vector3.new(0, 2.8, 0), AlwaysOnTop = true}, head)
     local tl = new("TextLabel", {
-        Text = p.Name, Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0,
+        Text = p.Name, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0,
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0),
     }, bb)
     espObjs[p] = {hl, bb}
@@ -963,19 +849,18 @@ local function refreshPlayers()
     end
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= LP then
-            local row = new("Frame", {Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = C.row}, playersList)
-            new("UICorner", {CornerRadius = UDim.new(0, 6)}, row)
-            decorate(row, true)
+            local row = new("Frame", {Size = UDim2.new(1, 0, 0, 32), BackgroundColor3 = C.row}, playersList)
+            new("UICorner", {CornerRadius = UDim.new(0, 8)}, row)
             local go = new("TextButton", {
                 Text = p.DisplayName .. "  (@" .. p.Name .. ")", Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = C.text,
-                BackgroundTransparency = 1, Size = UDim2.new(1, -70, 1, 0), Position = UDim2.new(0, 14, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
+                BackgroundTransparency = 1, Size = UDim2.new(1, -66, 1, 0), Position = UDim2.new(0, 8, 0, 0), TextXAlignment = Enum.TextXAlignment.Left,
                 TextTruncate = Enum.TextTruncate.AtEnd,
             }, row)
             local view = new("TextButton", {
-                Text = "Ver", Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = Color3.fromRGB(10, 10, 20),
+                Text = "Ver", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromRGB(10, 10, 20),
                 BackgroundColor3 = C.accent, Size = UDim2.new(0, 50, 0, 22), Position = UDim2.new(1, -56, 0.5, -11),
             }, row)
-            new("UICorner", {CornerRadius = UDim.new(0, 5)}, view)
+            new("UICorner", {CornerRadius = UDim.new(0, 6)}, view)
             go.MouseButton1Click:Connect(function()
                 local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
                 if r and hrp() then hrp().CFrame = r.CFrame + Vector3.new(0, 3, 0) end
@@ -1005,10 +890,9 @@ local function refreshTycoons()
         local ownerName = (o and o.Value and o.Value.Name) or "libre"
         local b = new("TextButton", {
             Text = t.Name .. "  -  " .. ownerName, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = C.text,
-            BackgroundColor3 = C.row, Size = UDim2.new(1, 0, 0, 34), AutoButtonColor = true,
+            BackgroundColor3 = C.row, Size = UDim2.new(1, 0, 0, 32), AutoButtonColor = true,
         }, tycoonList)
-        new("UICorner", {CornerRadius = UDim.new(0, 6)}, b)
-        decorate(b, true)
+        new("UICorner", {CornerRadius = UDim.new(0, 8)}, b)
         b.MouseButton1Click:Connect(function()
             local floor = t:FindFirstChild("Floor", true)
             if floor and hrp() then hrp().CFrame = floor.CFrame + Vector3.new(0, 6, 0) end
@@ -1041,18 +925,154 @@ button(pEx, "Copiar ID del servidor", function()
 end)
 
 ------------------------------------------------------------
+-- COMBATE (Silent Aim + Aim Assist)
+------------------------------------------------------------
+local pCmb = addTab("Combate")
+S.saOn, S.saFov, S.saPart, S.saTeam, S.saWall, S.saChance, S.saCircle = false, 120, "Head", true, true, 100, true
+S.aaOn, S.aaStrength = false, 30
+
+local saTarget = nil
+local mouseObj = LP:GetMouse()
+
+local fovCircle = new("Frame", {
+    Size = UDim2.fromOffset(S.saFov * 2, S.saFov * 2), AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundTransparency = 1, Visible = false,
+}, gui)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, fovCircle)
+local fovStroke = new("UIStroke", {Thickness = 1.5, Color = C.accent}, fovCircle)
+
+local function holdingTool()
+    local ch = char()
+    return ch ~= nil and ch:FindFirstChildOfClass("Tool") ~= nil
+end
+
+local function getTarget()
+    local c = workspace.CurrentCamera
+    if not c then return nil end
+    local m = UIS:GetMouseLocation()
+    local best, bestD = nil, S.saFov
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LP and p.Character then
+            local h = p.Character:FindFirstChildOfClass("Humanoid")
+            local part = p.Character:FindFirstChild(S.saPart) or p.Character:FindFirstChild("HumanoidRootPart")
+            if h and h.Health > 0 and part and not (S.saTeam and LP.Team and p.Team == LP.Team) then
+                local sp, on = c:WorldToViewportPoint(part.Position)
+                if on then
+                    local d = (Vector2.new(sp.X, sp.Y) - m).Magnitude
+                    if d < bestD then
+                        local visible = true
+                        if S.saWall then
+                            local rp = RaycastParams.new()
+                            rp.FilterType = Enum.RaycastFilterType.Exclude
+                            rp.FilterDescendantsInstances = {char()}
+                            local r = workspace:Raycast(c.CFrame.Position, part.Position - c.CFrame.Position, rp)
+                            visible = (r == nil) or r.Instance:IsDescendantOf(p.Character)
+                        end
+                        if visible then best, bestD = part, d end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- Hooks (solo se instalan al activar Silent Aim; necesita un executor compatible)
+local hooked = false
+local function roll() return math.random(1, 100) <= S.saChance end
+local function installHooks()
+    if hooked then return true end
+    if not (hookmetamethod and newcclosure and checkcaller and getnamecallmethod) then return false end
+    local oldIndex, oldNamecall
+    local ok = pcall(function()
+        oldIndex = hookmetamethod(game, "__index", newcclosure(function(self, key)
+            if S.saOn and saTarget and self == mouseObj and not checkcaller() and holdingTool() and roll() then
+                if key == "Hit" then return saTarget.CFrame end
+                if key == "Target" then return saTarget end
+            end
+            return oldIndex(self, key)
+        end))
+        oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+            if S.saOn and saTarget and self == workspace and not checkcaller() and getnamecallmethod() == "Raycast" and holdingTool() then
+                local args = {...}
+                local origin = args[1]
+                local cam = workspace.CurrentCamera
+                if typeof(origin) == "Vector3" and cam and (origin - cam.CFrame.Position).Magnitude < 15 and roll() then
+                    args[2] = (saTarget.Position - origin).Unit * 1000
+                    return oldNamecall(self, unpack(args))
+                end
+            end
+            return oldNamecall(self, ...)
+        end))
+    end)
+    hooked = ok
+    return ok
+end
+
+label(pCmb, "SILENT AIM  (con una herramienta en la mano)")
+local setSA
+setSA = toggle(pCmb, "Silent Aim", function(v)
+    if v and not installHooks() then
+        S.saOn = false
+        notify("Tu executor no soporta Silent Aim")
+        task.defer(function() setSA(false, true) end)
+        return
+    end
+    S.saOn = v
+end)
+toggle(pCmb, "Aim Assist (cámara, mantén click derecho)", function(v) S.aaOn = v end)
+slider(pCmb, "Fuerza del Aim Assist", 1, 100, S.aaStrength, function(v) S.aaStrength = v end)
+slider(pCmb, "FOV (tamaño del círculo)", 30, 400, S.saFov, function(v) S.saFov = v end)
+slider(pCmb, "Probabilidad de acierto (%)", 1, 100, S.saChance, function(v) S.saChance = v end)
+toggle(pCmb, "Mostrar círculo FOV", function(v) S.saCircle = v end, true)
+toggle(pCmb, "Ignorar mi equipo", function(v) S.saTeam = v end, true)
+toggle(pCmb, "Solo si lo veo (sin paredes)", function(v) S.saWall = v end, true)
+local partBtn = button(pCmb, "Objetivo: Cabeza", function() end)
+local partNames = {{"Head", "Cabeza"}, {"UpperTorso", "Torso"}, {"HumanoidRootPart", "Centro"}}
+local partIdx = 1
+partBtn.MouseButton1Click:Connect(function()
+    partIdx = partIdx % #partNames + 1
+    S.saPart = partNames[partIdx][1]
+    partBtn.Text = "Objetivo: " .. partNames[partIdx][2]
+end)
+infoText(pCmb, "El círculo se pone rojo cuando hay un objetivo dentro. Cada executor es distinto: si Silent Aim no funciona, usa el Aim Assist.")
+
+track(RunService.RenderStepped:Connect(function()
+    if not (S.saOn or S.aaOn) then
+        saTarget = nil
+        fovCircle.Visible = false
+        return
+    end
+    local m = UIS:GetMouseLocation()
+    fovCircle.Position = UDim2.fromOffset(m.X, m.Y)
+    fovCircle.Size = UDim2.fromOffset(S.saFov * 2, S.saFov * 2)
+    fovCircle.Visible = S.saCircle
+    saTarget = getTarget()
+    fovStroke.Color = saTarget and Color3.fromRGB(255, 60, 80) or C.accent
+    if S.aaOn and saTarget and UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+        local c = workspace.CurrentCamera
+        local goal = CFrame.new(c.CFrame.Position, saTarget.Position)
+        c.CFrame = c.CFrame:Lerp(goal, math.clamp(S.aaStrength / 100, 0.01, 1))
+    end
+end))
+
+-- al destruir el GUI se apaga todo (los hooks quedan inertes)
+gui.Destroying:Connect(function()
+    S.saOn, S.aaOn, saTarget = false, false, nil
+end)
+
+------------------------------------------------------------
 -- AJUSTES
 ------------------------------------------------------------
 local pSet = addTab("Ajustes")
-local rgbOn = false
+local rgbOn = true
 
 local function applyTheme()
     stroke.Color = rgbOn and Color3.new(1, 1, 1) or C.accent
-    stroke.Transparency = rgbOn and 0 or 0.35
     strokeGrad.Enabled = rgbOn
     obStroke.Color = rgbOn and Color3.new(1, 1, 1) or C.accent
     obGrad.Enabled = rgbOn
-    title.TextColor3 = Color3.new(1, 1, 1)
+    title.TextColor3 = rgbOn and Color3.new(1, 1, 1) or C.accent
     titleGrad.Enabled = rgbOn
     glow.ImageColor3 = C.accent
     for _, f in ipairs(themeFns) do pcall(f) end
@@ -1060,8 +1080,7 @@ end
 
 label(pSet, "TEMA")
 local swRow = new("Frame", {Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = C.row, LayoutOrder = nxt(pSet)}, pSet)
-new("UICorner", {CornerRadius = UDim.new(0, 6)}, swRow)
-decorate(swRow, true)
+new("UICorner", {CornerRadius = UDim.new(0, 8)}, swRow)
 new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center}, swRow)
 local colors = {
     Color3.fromRGB(0, 200, 255), Color3.fromRGB(0, 220, 130), Color3.fromRGB(255, 70, 110),
@@ -1072,7 +1091,7 @@ for _, col in ipairs(colors) do
     new("UICorner", {CornerRadius = UDim.new(1, 0)}, b)
     b.MouseButton1Click:Connect(function() C.accent = col applyTheme() end)
 end
-toggle(pSet, "Luces RGB animadas", function(v) rgbOn = v applyTheme() end)
+toggle(pSet, "Luces RGB animadas", function(v) rgbOn = v applyTheme() end, true)
 slider(pSet, "Tamaño del menú (%)", 50, 130, math.floor(winScale.Scale * 100), function(v) winScale.Scale = v / 100 end)
 slider(pSet, "Transparencia (%)", 0, 50, 0, function(v)
     local t = v / 100
@@ -1118,4 +1137,4 @@ end))
 applyTheme()
 selectTab("Principal")
 setOpen(true)
-notify("MOHAXV v2 cargado")
+notify("MOHAXV v3 cargado")
